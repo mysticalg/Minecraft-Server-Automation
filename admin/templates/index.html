@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Minecraft Bedrock Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Minecraft Bedrock</p>
+          <h1>Server Admin</h1>
+          <p class="subtitle">Small-footprint controls for an AWS Bedrock box.</p>
+        </div>
+        <div class="version-card">
+          <span>Installed build</span>
+          <strong>{{ installed_version }}</strong>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <section class="flash-stack">
+            {% for category, message in messages %}
+              <article class="flash flash-{{ category }}">{{ message }}</article>
+            {% endfor %}
+          </section>
+        {% endif %}
+      {% endwith %}
+
+      <section class="grid">
+        <article class="panel">
+          <h2>Services</h2>
+          <div class="status-list">
+            <div><span>Bedrock</span><strong class="{{ 'ok' if bedrock_active else 'bad' }}">{{ 'running' if bedrock_active else 'stopped' }}</strong></div>
+            <div><span>Admin UI</span><strong class="{{ 'ok' if admin_active else 'bad' }}">{{ 'running' if admin_active else 'stopped' }}</strong></div>
+            <div><span>Console UI</span><strong class="{{ 'ok' if console_active else 'bad' }}">{{ 'running' if console_active else 'stopped' }}</strong></div>
+          </div>
+          <div class="button-row">
+            <form method="post" action="{{ url_for('action', name='start') }}"><button>Start</button></form>
+            <form method="post" action="{{ url_for('action', name='stop') }}"><button class="secondary">Stop</button></form>
+            <form method="post" action="{{ url_for('action', name='restart') }}"><button class="secondary">Restart</button></form>
+            <form method="post" action="{{ url_for('action', name='backup') }}"><button class="secondary">Backup</button></form>
+            <form method="post" action="{{ url_for('action', name='update') }}"><button>Update now</button></form>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>Quick settings</h2>
+          <dl class="facts">
+            <div><dt>Server name</dt><dd>{{ properties.get('server-name', 'unknown') }}</dd></div>
+            <div><dt>Level name</dt><dd>{{ properties.get('level-name', 'unknown') }}</dd></div>
+            <div><dt>Game mode</dt><dd>{{ properties.get('gamemode', 'unknown') }}</dd></div>
+            <div><dt>Difficulty</dt><dd>{{ properties.get('difficulty', 'unknown') }}</dd></div>
+            <div><dt>Max players</dt><dd>{{ properties.get('max-players', 'unknown') }}</dd></div>
+            <div><dt>Port</dt><dd>{{ properties.get('server-port', '19132') }}</dd></div>
+          </dl>
+          <form method="post" action="{{ url_for('command') }}" class="command-form">
+            <label for="command">Send console command</label>
+            <div class="command-row">
+              <input id="command" name="command" type="text" placeholder='say Hello from the admin panel'>
+              <button type="submit">Send</button>
+            </div>
+          </form>
+          <p class="hint">For a full interactive console, use the `ttyd` endpoint on port 7681 through your SSH tunnel.</p>
+        </article>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <h2>Update status</h2>
+          {% if update_state %}
+            <dl class="facts">
+              <div><dt>Result</dt><dd>{{ update_state.get('result', 'unknown') }}</dd></div>
+              <div><dt>Checked at</dt><dd>{{ update_state.get('checked_at', 'unknown') }}</dd></div>
+              <div><dt>Message</dt><dd>{{ update_state.get('message', 'unknown') }}</dd></div>
+            </dl>
+          {% else %}
+            <p class="hint">No update record yet. The daily timer will populate this after its first run.</p>
+          {% endif %}
+        </article>
+
+        <article class="panel">
+          <h2>Recent console log</h2>
+          <pre class="log-box">{{ console_log or 'No console log yet.' }}</pre>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>server.properties</h2>
+        <form method="post" action="{{ url_for('save_properties') }}">
+          <textarea name="content" rows="18">{{ properties_text }}</textarea>
+          <button type="submit">Save properties</button>
+        </form>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <h2>allowlist.json</h2>
+          <form method="post" action="{{ url_for('save_json', target='allowlist') }}">
+            <textarea name="content" rows="14">{{ allowlist_text }}</textarea>
+            <button type="submit">Save allowlist</button>
+          </form>
+        </article>
+        <article class="panel">
+          <h2>permissions.json</h2>
+          <form method="post" action="{{ url_for('save_json', target='permissions') }}">
+            <textarea name="content" rows="14">{{ permissions_text }}</textarea>
+            <button type="submit">Save permissions</button>
+          </form>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
+

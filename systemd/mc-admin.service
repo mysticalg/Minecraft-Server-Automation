@@ -1,0 +1,17 @@
+[Unit]
+Description=Minecraft Bedrock Web Admin
+After=network.target bedrock.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/mc-admin
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/mc-admin/.venv/bin/python /opt/mc-admin/app.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+

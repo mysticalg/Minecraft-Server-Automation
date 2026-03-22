@@ -1,0 +1,17 @@
+[Unit]
+Description=Minecraft Bedrock Dedicated Server
+After=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=minecraft
+Group=minecraft
+WorkingDirectory=/opt/bedrock
+ExecStart=/usr/local/bin/bedrock-start
+ExecStop=/usr/local/bin/bedrock-stop
+TimeoutStopSec=40
+
+[Install]
+WantedBy=multi-user.target
+

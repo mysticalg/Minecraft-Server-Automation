@@ -1,0 +1,8 @@
+admin.example.com {
+  basicauth {
+    admin JDJhJDE0JG90RGVWY3NwbmRTVnQ3QUhJbW5PUmVZN3A0L2dsc0k1a0xrSzU2bXFRVXVvYjY1d1AvQm0u
+  }
+
+  reverse_proxy /console/* 127.0.0.1:7681
+  reverse_proxy 127.0.0.1:8080
+}
