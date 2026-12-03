@@ -100,3 +100,5 @@ Recommended pattern:
 - The web console uses `tmux` through `ttyd`, so you can detach and reconnect.
 - If you expose this publicly, put real auth in front of it first.
 
+
+[Buy me a coffee](https://buymeacoffee.com/dhooksterm)
